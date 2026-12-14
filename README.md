@@ -1,70 +1,74 @@
-# Getting Started with Create React App
+# Ad Panel Map Prototype
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+A React and Mapbox prototype for a billboard-booking platform. Pins mark advertising panels on a map of Tunis. Click a pin to see the panel, then open a side panel with its details and an availability form. This mock-up later became Aleria-Consulting-Web-App (a private repository).
 
-## Available Scripts
+It is front end only: the pins come from a static GeoJSON file and nothing is sent to a server.
 
-In the project directory, you can run:
+## What it does
 
-### `npm start`
+- Full-screen Mapbox map centred on Tunis, with 8 pins loaded from `src/data/skateboard-parks.json`.
+- Clicking a pin opens a popup with the panel's photo, address, price per 10 seconds, a score out of 10 shown as a circular gauge, and a "More details" button. Escape closes the popup.
+- "More details" narrows the map and opens a side panel with:
+  - an image preview of the panel,
+  - address, price and score,
+  - a dimension and resolution table,
+  - an availability form: from and to dates, start and end times, a recurrence number, and a "Verifier Disponibilité" button.
+- The left-arrow icon in the side panel closes it and restores the full-width map.
+- Labels are in French (Adresse, Prix, Heure, Recurrance).
 
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in the browser.
+## Stack
 
-The page will reload if you make edits.\
-You will also see any lint errors in the console.
+React 17 (Create React App, react-scripts 4.0.3), react-map-gl 6 for Mapbox, React Bootstrap with Bootstrap CSS from a CDN, react-circular-progressbar, react-icons, body-scroll-lock.
 
-### `npm test`
+## Project structure
 
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
+```
+public/
+  Marker.png                pin icon
+  Photos/                   8 panel photos used in the popup and preview
+src/
+  App.js                    map and side panel layout, shared state
+  Components/
+    Map.js                  Mapbox map, pins and popup
+    Popup.js                popup content: address, price, score
+    Form.js                 side panel
+    Details.js              address, price, score
+    Caracteristique.js      dimension and resolution table
+    Disponibilité.js        availability form
+    CSS/todo.css
+  data/skateboard-parks.json   8 sample pins (GeoJSON)
+```
 
-### `npm run build`
+## Run locally
 
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
+You need Node, npm and a Mapbox access token.
 
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
+1. Install dependencies:
 
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
+   ```
+   npm install
+   ```
 
-### `npm run eject`
+2. Set your token. It is written directly in `src/Components/Map.js`, not read from an environment variable:
 
-**Note: this is a one-way operation. Once you `eject`, you can’t go back!**
+   ```
+   mapboxApiAccessToken="YOUR_MAPBOX_TOKEN"
+   ```
 
-If you aren’t satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
+   `mapStyle` in the same file points to a draft style in the author's Mapbox account. If it does not load with your token, use a public style such as `mapbox://styles/mapbox/streets-v11`.
 
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you’re on your own.
+3. Start the dev server:
 
-You don’t have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn’t feel obligated to use this feature. However we understand that this tool wouldn’t be useful if you couldn’t customize it when you are ready for it.
+   ```
+   npm start
+   ```
 
-## Learn More
+   The app opens on http://localhost:3000. react-scripts 4 uses webpack 4, so on Node 17 or newer start it with `NODE_OPTIONS=--openssl-legacy-provider`, or use Node 16.
 
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
+`npm run build` writes a production build to `build/`.
 
-To learn React, check out the [React documentation](https://reactjs.org/).
+## Notes
 
-### Code Splitting
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/code-splitting](https://facebook.github.io/create-react-app/docs/code-splitting)
-
-### Analyzing the Bundle Size
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size](https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size)
-
-### Making a Progressive Web App
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app](https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app)
-
-### Advanced Configuration
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/advanced-configuration](https://facebook.github.io/create-react-app/docs/advanced-configuration)
-
-### Deployment
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/deployment](https://facebook.github.io/create-react-app/docs/deployment)
-
-### `npm run build` fails to minify
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify](https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify)
+- The pin data is built on a skate-park GeoJSON sample (the file name and most field names come from it). The points sit in Tunis and carry `Score` and `Prix` fields for this prototype. Dimension and resolution still show the sample's facility-type values as placeholders.
+- The availability form keeps its values in component state only. The "Verifier Disponibilité" button has no handler yet.
+- `src/App.test.js` is still the Create React App sample test and does not match this app.
